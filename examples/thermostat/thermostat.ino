@@ -194,7 +194,7 @@ void t_hysteresys(const std::string& p) {
     int g = p[0] - 0x30;
     e.set(2, int(h * 1000));
     e.sync();
-    t.program_group(e.get(2) / 1000.F);
+    t.hysteresis(e.get(2) / 1000.F);
   }
 }
 void update(const std::string& server) {
