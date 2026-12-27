@@ -76,16 +76,10 @@ description are in [`influxdb/`](influxdb/README.md).
 
 ## Watchers
 
-`watchdog.rb` checks the topics: it notifies when one is silent for too long or when a value
-is out of limits, and again when it recovers. It works with any MQTT source, not only domoraz.
-
-`camera.rb` turns Reolink cameras into an alarm: it receives their emails and notifies the
-detections, with the picture, only when armed. Arming can be automatic, from the presence
-of the phones on the network, or set from MQTT.
-
-Notifications go to Telegram, the urgent ones also to Pushover. Each daemon reads a JSON
-configuration file, not included here, and runs as a systemd service (`watcher@.service`).
-They need Ruby with the `mqtt` gem; `camera.rb` also needs dnsmasq as DHCP server.
+`watchdog.rb` notifies when a topic is silent for too long or a value is out of limits;
+`camera.rb` turns Reolink cameras into an alarm, armed by the presence of the phones on the
+network or from MQTT. Notifications go to Telegram and Pushover. Configuration and installation
+are in [`watchers/`](watchers/README.md).
 
 ## Using the library
 
@@ -93,20 +87,9 @@ They need Ruby with the `mqtt` gem; `camera.rb` also needs dnsmasq as DHCP serve
 2. Install the libraries it uses: AsyncDelay, NTPClient, Time, Timezone, PubSubClient,
    OneWire, DallasTemperature, DHT sensor library, HIH61xx, Adafruit BME280, Adafruit BME680,
    SparkFun SCD4x, ESP8266Ping or ESPping, and OpenTherm for `ot_test`.
-3. Start from one of the sketches in `examples/`, which are written for my house: pins,
-   sensor addresses and programs have to be adapted. The board options are in `fqbn/`.
-4. Write a `keys.h` next to the sketch (it is ignored by git):
+3. Start from one of the nodes described in [`examples/`](examples/README.md).
 
-```cpp
-#define WIFI_NAME "..."
-#define WIFI_PWD "..."
-#define OTA_PWD "..."
-#define ROUTER "..."      // MQTT broker, also pinged to check the network
-#define MQTT_BASE "..."   // MQTT user, also the base of the topics
-#define MQTT_PWD "..."
-```
-
-After the first upload the firmware can be updated over WiFi. The time zone is Central
+The structure of the code is described in [`src/`](src/README.md). The time zone is Central
 European, set in `src/localtime.cpp`. MQTT is not encrypted: keep the broker on the local network.
 
 ## License

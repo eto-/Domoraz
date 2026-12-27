@@ -1,0 +1,68 @@
+# Nodes
+
+The firmware of the nodes of my house, to be used as a starting point: pins, sensor addresses
+and programs have to be adapted.
+
+| Sketch | Hardware | Function |
+|---|---|---|
+| `bed` | DS18B20 | temperature |
+| `cellar` | DHT22 | temperature and humidity |
+| `ina` | BME280 | temperature, humidity and pressure |
+| `lounge` | BME680 | temperature, humidity, pressure and gas resistance |
+| `stove` | SCD4x | temperature, humidity and CO2 |
+| `kitchen` | DHT22, analog methane sensor, buzzer | temperature and humidity, methane alarm |
+| `thermostat` | relay, DS18B20 bus | heating, with the temperatures of boiler pipes and tank |
+| `garden` | four valves, DS18B20 | irrigation |
+| `plug` | Sonoff S60 (S60TPF) | metering plug with timer and overload protection |
+| `ot_test` | D1 mini with OpenTherm master shield | reads the boiler data and prints them on a TCP socket (port 23) |
+
+## Commands
+
+They are sent to `<base>/<unit>/cmd/<command>`. All the nodes except `ot_test` have:
+
+| Command | Payload | Function |
+|---|---|---|
+| `status` | `rev`, `net`, `time`, `mqtt`, `pool` | answers on `status` |
+| `refresh` | | publishes now the slow data (state and settings, every 10 minutes) |
+| `update` | URL of a directory | downloads `<unit>.bin` from there over HTTP and installs it |
+| `reset` | | restarts the node |
+
+`garden` has no `update`. The specific commands are:
+
+| Sketch | Command | Payload |
+|---|---|---|
+| `kitchen` | `threshold` | sensor resistance below which the buzzer sounds (Ohm) |
+| `thermostat` | `force`, `disable` | `1` or `0`: always on, always off |
+| | `start`, `stop` | `1`: starts the next program early, stops the current one |
+| | `group` | number of the program group |
+| | `hysteresys` | 0.5 to 5 (°C) |
+| `garden` | `force` | `<valve> <0\|1>`: opens the valve, for 15 minutes at most |
+| | `valve` | `<valve> <0\|1>`: enables the valve in the programs |
+| | `disable` | `1` or `0`: keeps all the valves closed |
+| | `group`, `duration` | number of the program group, minutes for each valve |
+| `plug` | `relay` | `1` or `0` |
+| | `limit` | maximum power (W) |
+| | `boot` | `off`, `on` or `last`: state at power on |
+| | `timer/program` | `<id> <hh:mm> <on\|off>`: defines an event |
+| | `timer/enable` | `<id> <0\|1>` |
+| | `timer/day` | `<wday> <id>`: adds the event to a day (0 is Sunday, -1 every day), `-<id>` removes it, `0` clears the day |
+| | `validate` | confirms a new firmware: without it, a restart goes back to the previous one |
+
+## Credentials
+
+Each sketch includes `keys.h`, to be written next to it. It is ignored by git:
+
+```cpp
+#define WIFI_NAME "..."
+#define WIFI_PWD "..."
+#define OTA_PWD "..."
+#define ROUTER "..."      // MQTT broker, also pinged to check the network
+#define MQTT_BASE "..."   // MQTT user, also the base of the topics
+#define MQTT_PWD "..."
+```
+
+## Build
+
+The board options are in `../fqbn/`: `huzzah` (ESP8266), `huzzah32` (ESP32) and `s60` (ESP32-C3 of
+the Sonoff plug, with Flash Mode DIO). After the first upload the firmware can be updated over
+WiFi, with ArduinoOTA or with the `update` command.
