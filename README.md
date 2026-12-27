@@ -39,10 +39,11 @@ bootloader left by ESPHome.
 
 **Shelly.** Shelly devices keep their firmware and are integrated with a simple script, which
 runs on the device and publishes its measurements with the same syntax used by domoraz, under
-`shelly/`. A Shelly power meter then looks like a Sonoff plug to everything that reads the data:
+`shelly/`. A Shelly power meter then looks like a Sonoff plug to everything that reads the data
+(`<base>` is the configurable base topic of domoraz):
 
 ```
-domoraz/<unit>/sensor/plug/W
+<base>/<unit>/sensor/plug/W
 shelly/<unit>/sensor/plug/W
 ```
 
@@ -53,7 +54,8 @@ do not depend on the MQTT broker.
 
 ## MQTT topics
 
-Each unit publishes under `<base>/<unit>/`, where `<base>` is the MQTT user name:
+Each unit publishes under `<base>/<unit>/`. The base is configurable: it is the last argument
+of the `mqtt` constructor, or the MQTT user name if omitted.
 
 | Topic | Content |
 |---|---|
@@ -78,13 +80,6 @@ of the phones on the network, or set from MQTT.
 Notifications go to Telegram, the urgent ones also to Pushover. Each daemon reads a JSON
 configuration file, not included here, and runs as a systemd service (`watcher@.service`).
 They need Ruby with the `mqtt` gem; `camera.rb` also needs dnsmasq as DHCP server.
-
-To get only the daemons:
-
-```
-git clone --filter=blob:none --sparse https://github.com/eto-/domoraz
-cd domoraz && git sparse-checkout set watchers
-```
 
 ## Using the library
 
