@@ -70,8 +70,8 @@ The quantities are `T` (°C), `RH` (%), `P` (mbar), `CO2` (ppm), `V`, `I` (A), `
 
 ## InfluxDB
 
-The system is integrated with InfluxDB through Telegraf: the measurements of domoraz, Shelly and
-Zigbee (zigbee2mqtt) devices are stored with the same structure. The configuration and its
+The system is integrated with InfluxDB through Telegraf: the measurements of domoraz and Shelly
+devices are stored with the same structure. The configuration and its
 description are in [`influxdb/`](influxdb/README.md).
 
 ## Watchers
