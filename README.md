@@ -72,6 +72,8 @@ Everything can be monitored and controlled from a phone with a generic MQTT app,
 [IoT MQTT Panel](https://play.google.com/store/apps/details?id=snr.lab.iotmqttpanel.prod): no
 dedicated app is needed.
 
+<img src="images/app.png" width="320" alt="Temperatures of the rooms and methane alarm in IoT MQTT Panel">
+
 ## InfluxDB
 
 The system is integrated with InfluxDB through Telegraf: the measurements of domoraz and Shelly
