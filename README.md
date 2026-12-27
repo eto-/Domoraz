@@ -1,57 +1,97 @@
 # domoraz
 
-The home automation of my house: self-built nodes based on ESP8266 and ESP32,
-which read sensors, run the heating and water the garden. They talk only MQTT,
-on the local network, with no cloud service involved.
+A home automation system built on MQTT. It measures the rooms, runs the heating, waters
+the garden, switches and meters the loads, and raises an alarm when something is wrong.
+Everything runs on the local network and does not need any cloud service.
 
-The thermostat and the valves run their weekly programs on the node itself, with
-the time from NTP: the programs do not depend on the MQTT broker.
+It is made of three parts, which share only the MQTT broker and the structure of the topics:
 
-This repository is an Arduino library (`src/`) with the firmware of each node (`examples/`).
+1. an Arduino library for ESP8266 and ESP32 (`src/`), for self-built devices and Sonoff plugs;
+2. Shelly devices with their own firmware, integrated with a simple script;
+3. Ruby daemons (`watchers/`), which supervise the system and send the notifications.
 
-## Nodes
+## Devices
 
-| Example | Function |
-|---|---|
-| `bed`, `cellar`, `ina`, `lounge`, `stove` | room sensors (temperature, humidity, pressure, CO2, depending on the node) |
-| `kitchen` | temperature, humidity and methane, with an alarm threshold |
-| `thermostat` | heating control with weekly programs, and temperatures of the boiler pipes |
-| `garden` | four irrigation valves with weekly programs |
-| `plug` | Sonoff S60 plug (S60TPF, ESP32-C3): power meter, relay, timer and overload alarm |
-| `ot_test` | OpenTherm test for the boiler, read over a TCP socket |
+**Sensors.** Any number of sensors on a board, filtered and published once per minute:
+BME280, BME680, DHT, DS18B20, HIH61xx, SCD4x (CO2) and an analog methane sensor with a
+local buzzer.
 
-Supported sensors: BME280, BME680, DHT, DS18B20, HIH61xx, SCD4x, CSE7766 (power meter)
-and an analog methane sensor.
+**Thermostat.** Drives the boiler with weekly programs, hysteresis and a minimum temperature.
+It can be forced, started early or stopped from MQTT.
+
+**Irrigation valves.** Up to four valves with weekly programs in selectable groups. A valve
+can be opened by hand from MQTT, and it closes by itself after 15 minutes at most.
+
+**Sonoff S60 plugs (S60TPF).** The library replaces the original firmware, and with it the
+connection to the manufacturer's cloud. The plug has:
+
+1. voltage, current and power measurement;
+2. relay control from MQTT and from the button;
+3. overload protection: above a configurable power the relay opens and an alarm is published;
+4. up to 15 weekly on/off events, stored on the plug;
+5. a configurable state at power on (off, on or last).
+
+It must be built with Flash Mode DIO (see `fqbn/s60`), because it runs on the bootloader
+left by ESPHome.
+
+**Shelly.** Shelly devices keep their firmware and are integrated with a simple script, which
+runs on the device and publishes its measurements with the same syntax used by domoraz, under
+`shelly/`. A Shelly power meter then looks like a Sonoff plug to everything that reads the data:
+
+```
+domoraz/<unit>/sensor/plug/W
+shelly/<unit>/sensor/plug/W
+```
+
+Commands use the native Shelly topics (`shelly/<unit>/command/switch:0`).
+
+The programs of thermostat, valves and plugs run on the device, with the time from NTP: they
+do not depend on the MQTT broker.
 
 ## MQTT topics
 
-Each node publishes under `<base>/<node>/`, where `<base>` is the MQTT user name:
+Each unit publishes under `<base>/<unit>/`, where `<base>` is the MQTT user name:
 
 | Topic | Content |
 |---|---|
-| `sensor/<sensor>/<quantity>` | measurements, once per minute |
+| `sensor/<sensor>/<quantity>` | measurements |
 | `mqtt/ping` | uptime in seconds |
-| `cmd/<command>` | commands to the node |
+| `cmd/<command>` | commands to the unit |
 | `status` | answer to `cmd/status` |
 
-For example `domoraz/lounge/sensor/env/T`. The quantities are `T` (°C), `RH` (%), `P` (mbar),
-`CO2` (ppm), `V`, `I` (A), `W`, `On`, `Alarm`, `R` and `Rs` (gas sensor resistances).
+The quantities are `T` (°C), `RH` (%), `P` (mbar), `CO2` (ppm), `V`, `I` (A), `W`, `On`, `Alarm`,
+`R` and `Rs` (gas sensor resistances). With such a regular structure one Telegraf MQTT
+consumer is enough to store everything in InfluxDB.
 
-Common commands are `status` (payload `rev`, `net`, `time`, `mqtt` or `pool`), `refresh` and
-`reset`. Those specific to a node are in the `setup()` of its sketch; for example this
-opens the first valve of the garden within a minute, for at most 15 minutes:
+## Watchers
+
+`watchdog.rb` checks the topics: it notifies when one is silent for too long or when a value
+is out of limits, and again when it recovers. It works with any MQTT source, not only domoraz.
+
+`camera.rb` turns Reolink cameras into an alarm: it receives their emails and notifies the
+detections, with the picture, only when armed. Arming can be automatic, from the presence
+of the phones on the network, or set from MQTT.
+
+Notifications go to Telegram, the urgent ones also to Pushover. Each daemon reads a JSON
+configuration file, not included here, and runs as a systemd service (`watcher@.service`).
+They need Ruby with the `mqtt` gem; `camera.rb` also needs dnsmasq as DHCP server.
+
+To get only the daemons:
 
 ```
-mosquitto_pub -h <broker> -u <user> -P <password> -t domoraz/garden/cmd/force -m "0 1"
+git clone --filter=blob:none --sparse https://github.com/eto-/domoraz
+cd domoraz && git sparse-checkout set watchers
 ```
 
-## Installation
+## Using the library
 
 1. Clone the repository in the `libraries` folder of the Arduino sketchbook.
 2. Install the libraries it uses: AsyncDelay, NTPClient, Time, Timezone, PubSubClient,
    OneWire, DallasTemperature, DHT sensor library, HIH61xx, Adafruit BME280, Adafruit BME680,
    SparkFun SCD4x, ESP8266Ping or ESPping, and OpenTherm for `ot_test`.
-3. Write a `keys.h` next to the sketch (it is ignored by git):
+3. Start from one of the sketches in `examples/`, which are written for my house: pins,
+   sensor addresses and programs have to be adapted. The board options are in `fqbn/`.
+4. Write a `keys.h` next to the sketch (it is ignored by git):
 
 ```cpp
 #define WIFI_NAME "..."
@@ -62,12 +102,8 @@ mosquitto_pub -h <broker> -u <user> -P <password> -t domoraz/garden/cmd/force -m
 #define MQTT_PWD "..."
 ```
 
-The board options I use are in `fqbn/`. After the first upload the firmware can be updated over WiFi.
-
-Pins, sensor addresses and programs are those of my house: take the sketches as a starting
-point. The time zone is Central European, set in `src/localtime.cpp`.
-
-MQTT is not encrypted: keep the broker on the local network.
+After the first upload the firmware can be updated over WiFi. The time zone is Central
+European, set in `src/localtime.cpp`. MQTT is not encrypted: keep the broker on the local network.
 
 ## License
 

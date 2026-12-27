@@ -1,0 +1,12 @@
+[Install]
+WantedBy=default.target
+
+[Unit]
+Description=mqtt watcher %i
+
+[Service]
+Type=simple
+Restart=always
+WorkingDirectory=%h/domoraz/watchers
+ExecStart=%h/domoraz/watchers/%i.rb config-domoraz.json
+RestartSec=60
