@@ -38,8 +38,8 @@ The plug is first converted to ESPHome over WiFi, without opening it, with
 in its place. It must be built with Flash Mode DIO (see `fqbn/s60`), because it runs on the
 bootloader left by ESPHome.
 
-**Shelly.** Shelly devices keep their firmware and are integrated with a simple script, which
-runs on the device and publishes its measurements with the same syntax used by domoraz, under
+**Shelly.** Shelly devices keep their firmware, since they do not depend on any cloud service and
+can be used locally. They are integrated with a simple script, which runs on the device and publishes its measurements with the same syntax used by domoraz, under
 `shelly/`. A Shelly power meter then looks like a Sonoff plug to everything that reads the data
 (`<base>` is the configurable base topic of domoraz):
 

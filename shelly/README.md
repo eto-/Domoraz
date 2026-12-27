@@ -1,6 +1,7 @@
 # Shelly integration
 
-Shelly devices keep their own firmware. A script running on the device publishes the measurements
+Shelly devices keep their own firmware, since they do not depend on any cloud service and can be
+used locally. A script running on the device publishes the measurements
 on `shelly/<unit>/sensor/<sensor>/<quantity>`, with the same quantities used by domoraz.
 
 | Script | Devices | Publishes |
