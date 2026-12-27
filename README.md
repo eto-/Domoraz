@@ -68,6 +68,9 @@ of the `mqtt` constructor, or the MQTT user name if omitted.
 The quantities are `T` (°C), `RH` (%), `P` (mbar), `CO2` (ppm), `V`, `I` (A), `W`, `On`, `Alarm`,
 `R` and `Rs` (gas sensor resistances).
 
+Everything can be monitored and controlled from a phone with a generic MQTT app, such as
+[MQTT Home](https://github.com/and3rson/mqtt-home) for Android: no dedicated app is needed.
+
 ## InfluxDB
 
 The system is integrated with InfluxDB through Telegraf: the measurements of domoraz and Shelly
