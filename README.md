@@ -93,7 +93,7 @@ are in [`watchers/`](watchers/README.md).
 1. Clone the repository in the `libraries` folder of the Arduino sketchbook.
 2. Install the libraries it uses: AsyncDelay, NTPClient, Time, Timezone, PubSubClient,
    OneWire, DallasTemperature, DHT sensor library, HIH61xx, Adafruit BME280, Adafruit BME680,
-   SparkFun SCD4x, ESP8266Ping or ESPping, and OpenTherm for `ot_test`.
+   SparkFun SCD4x, and ESP8266Ping or ESPping.
 3. Start from one of the nodes described in [`examples/`](examples/README.md).
 
 The structure of the code is described in [`src/`](src/README.md). The time zone is Central
