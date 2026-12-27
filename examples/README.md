@@ -53,7 +53,7 @@ They are sent to `<base>/<unit>/cmd/<command>`. All the nodes have:
 
 ## Credentials
 
-Each sketch includes `keys.h`, to be written next to it. It is ignored by git:
+All the sketches include `keys.h`, to be written once in `src/`. It is ignored by git:
 
 ```cpp
 #define WIFI_NAME "..."
