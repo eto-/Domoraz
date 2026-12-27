@@ -50,7 +50,7 @@ void thermostat::set_t (float t, localtime::tm* tm) {
     }
 
 
-    uint16_t dt = (10080 + mow_start - mow_start) % 10080;
+    uint16_t dt = (10080 + mow_start - mow_now) % 10080;
     if (dt < dt_next) { 
       _next_id = i;
       dt_next = dt;
@@ -64,7 +64,7 @@ void thermostat::set_t (float t, localtime::tm* tm) {
       
   _set_on(t < _min ||
       (!_stopped && _program_id >= 0 && t < _programs[_program_id].t + _hysteresis * _on) || 
-      (_started && _next_id >= 0 && _programs[_next_id].t + _hysteresis * _on));
+      (_started && _next_id >= 0 && t < _programs[_next_id].t + _hysteresis * _on));
 }
 
 void thermostat::force (bool b) {
