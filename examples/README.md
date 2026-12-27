@@ -67,12 +67,15 @@ All the sketches include `keys.h`, to be written once in `src/`. It is ignored b
 ## Build
 
 The board of each node is in its `sketch.yaml` (D1 mini, Huzzah or the ESP32-C3 of the Sonoff plug),
-which `arduino-cli` reads by itself. From the root of the repository, one node or all of them:
+which `arduino-cli` reads by itself. From the root of the repository:
 
 ```
-arduino-cli compile --library . examples/thermostat
-for d in examples/*/; do arduino-cli compile --library . "$d"; done
+make -k                                         # compiles all the nodes
+make thermostat                                 # compiles one
+make upload-thermostat PORT=/dev/ttyUSB0        # compiles and uploads it
 ```
+
+The firmware goes in `build/`, which is ignored by git because it contains the credentials.
 
 After the first upload the firmware can be updated over WiFi, with ArduinoOTA or with the
 `update` command.

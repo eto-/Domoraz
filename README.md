@@ -35,7 +35,7 @@ connection to the manufacturer's cloud. The plug has:
 
 The plug is first converted to ESPHome over WiFi, without opening it, with
 [firmware-liberator](https://github.com/adamsthws/firmware-liberator); then domoraz is loaded
-in its place. It must be built with Flash Mode DIO (see `fqbn/s60`), because it runs on the
+in its place. It must be built with Flash Mode DIO (see `examples/plug/sketch.yaml`), because it runs on the
 bootloader left by ESPHome.
 
 **Shelly.** Shelly devices keep their firmware, since they do not depend on any cloud service and
