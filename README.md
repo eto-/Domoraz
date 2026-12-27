@@ -6,7 +6,8 @@ Everything runs on the local network and does not need any cloud service.
 
 It is made of three parts, which share only the MQTT broker and the structure of the topics:
 
-1. an Arduino library for ESP8266 and ESP32 (`src/`), for self-built devices and Sonoff plugs;
+1. an Arduino library for ESP8266 and ESP32 (`src/`), connected to sensors/relays/optocouplers
+   and Sonoff plugs;
 2. Shelly devices with their own firmware, integrated with a simple script;
 3. Ruby daemons (`watchers/`), which supervise the system and send the notifications.
 
@@ -31,8 +32,10 @@ connection to the manufacturer's cloud. The plug has:
 4. up to 15 weekly on/off events, stored on the plug;
 5. a configurable state at power on (off, on or last).
 
-It must be built with Flash Mode DIO (see `fqbn/s60`), because it runs on the bootloader
-left by ESPHome.
+The plug is first converted to ESPHome over WiFi, without opening it, with
+[firmware-liberator](https://github.com/adamsthws/firmware-liberator); then domoraz is loaded
+in its place. It must be built with Flash Mode DIO (see `fqbn/s60`), because it runs on the
+bootloader left by ESPHome.
 
 **Shelly.** Shelly devices keep their firmware and are integrated with a simple script, which
 runs on the device and publishes its measurements with the same syntax used by domoraz, under
