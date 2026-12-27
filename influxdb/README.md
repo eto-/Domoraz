@@ -16,7 +16,8 @@ The uptime of the domoraz devices goes in the measurement `mqtt`, field `ping`.
 
 ## Setup
 
-1. Fill the output section with the address, organization and bucket of your InfluxDB.
+1. Fill the output section with the address, organization and bucket of your InfluxDB. It can be
+   local or in the cloud (InfluxDB Cloud); with two output sections the data go to both.
 2. Replace `domoraz` in the topics if your MQTT base is different.
 3. Define `INFLUX_TOKEN`, `MQTT_USER` and `MQTT_PASSWORD` in the environment of Telegraf
    (`/etc/default/telegraf` with the Debian package).
