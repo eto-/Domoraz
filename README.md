@@ -10,7 +10,7 @@ It is made of four parts, which share only the MQTT broker and the structure of 
    and Sonoff plugs;
 2. Shelly devices with their own firmware, integrated with a simple script;
 3. Ruby daemons (`watchers/`), which supervise the system and send the notifications;
-4. a Telegraf configuration (`telegraf.conf`), which stores all the measurements in InfluxDB.
+4. a Telegraf configuration (`influxdb/`), which stores all the measurements in InfluxDB.
 
 ## Devices
 
@@ -70,21 +70,9 @@ The quantities are `T` (°C), `RH` (%), `P` (mbar), `CO2` (ppm), `V`, `I` (A), `
 
 ## InfluxDB
 
-With `telegraf.conf` the measurements of domoraz and Shelly devices go from MQTT to InfluxDB,
-with no change when a new device is added. Zigbee sensors are included too, through
-zigbee2mqtt, with their quantities renamed to those of domoraz.
-
-The file has only the inputs and the processing: add the `outputs.influxdb_v2` section of your
-server.
-
-Everything is in the measurement `sensor`, with the tags `unit` and `sub` (the sensor) and one
-field for each quantity. For example the temperatures of all the rooms:
-
-```
-from(bucket: "domoraz")
-  |> range(start: -1d)
-  |> filter(fn: (r) => r._measurement == "sensor" and r.sub == "env" and r._field == "T")
-```
+The system is integrated with InfluxDB through Telegraf: the measurements of domoraz, Shelly and
+Zigbee (zigbee2mqtt) devices are stored with the same structure. The configuration and its
+description are in [`influxdb/`](influxdb/README.md).
 
 ## Watchers
 
