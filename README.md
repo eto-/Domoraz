@@ -74,6 +74,9 @@ With `telegraf.conf` the measurements of domoraz and Shelly devices go from MQTT
 with no change when a new device is added. Zigbee sensors are included too, through
 zigbee2mqtt, with their quantities renamed to those of domoraz.
 
+The file has only the inputs and the processing: add the `outputs.influxdb_v2` section of your
+server.
+
 Everything is in the measurement `sensor`, with the tags `unit` and `sub` (the sensor) and one
 field for each quantity. For example the temperatures of all the rooms:
 
