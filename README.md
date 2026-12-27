@@ -4,12 +4,13 @@ A home automation system built on MQTT. It measures the rooms, runs the heating,
 the garden, switches and meters the loads, and raises an alarm when something is wrong.
 Everything runs on the local network and does not need any cloud service.
 
-It is made of three parts, which share only the MQTT broker and the structure of the topics:
+It is made of four parts, which share only the MQTT broker and the structure of the topics:
 
 1. an Arduino library for ESP8266 and ESP32 (`src/`), connected to sensors/relays/optocouplers
    and Sonoff plugs;
 2. Shelly devices with their own firmware, integrated with a simple script;
-3. Ruby daemons (`watchers/`), which supervise the system and send the notifications.
+3. Ruby daemons (`watchers/`), which supervise the system and send the notifications;
+4. a Telegraf configuration (`telegraf.conf`), which stores all the measurements in InfluxDB.
 
 ## Devices
 
@@ -65,8 +66,22 @@ of the `mqtt` constructor, or the MQTT user name if omitted.
 | `status` | answer to `cmd/status` |
 
 The quantities are `T` (°C), `RH` (%), `P` (mbar), `CO2` (ppm), `V`, `I` (A), `W`, `On`, `Alarm`,
-`R` and `Rs` (gas sensor resistances). With such a regular structure one Telegraf MQTT
-consumer is enough to store everything in InfluxDB.
+`R` and `Rs` (gas sensor resistances).
+
+## InfluxDB
+
+With `telegraf.conf` the measurements of domoraz and Shelly devices go from MQTT to InfluxDB,
+with no change when a new device is added. Zigbee sensors are included too, through
+zigbee2mqtt, with their quantities renamed to those of domoraz.
+
+Everything is in the measurement `sensor`, with the tags `unit` and `sub` (the sensor) and one
+field for each quantity. For example the temperatures of all the rooms:
+
+```
+from(bucket: "domoraz")
+  |> range(start: -1d)
+  |> filter(fn: (r) => r._measurement == "sensor" and r.sub == "env" and r._field == "T")
+```
 
 ## Watchers
 
