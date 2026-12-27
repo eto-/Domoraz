@@ -9,8 +9,8 @@ and programs have to be adapted.
 | `cellar` | DHT22 | temperature and humidity |
 | `ina` | BME280 | temperature, humidity and pressure |
 | `lounge` | BME680 | temperature, humidity, pressure and gas resistance |
-| `stove` | SCD4x | temperature, humidity and CO2 |
-| `kitchen` | DHT22, analog methane sensor, buzzer | temperature and humidity, methane alarm |
+| `stove` | SCD4x | safety for the stove: CO2 in the room, with temperature and humidity |
+| `kitchen` | DHT22, analog methane sensor, buzzer | safety for gas leaks: methane with a local alarm, with temperature and humidity |
 | `thermostat` | relay, DS18B20 bus | heating, with the temperatures of boiler pipes and tank |
 | `garden` | four valves, DS18B20 | irrigation |
 | `plug` | Sonoff S60 (S60TPF) | metering plug with timer and overload protection |

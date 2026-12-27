@@ -16,7 +16,7 @@ It is made of four parts, which share only the MQTT broker and the structure of 
 
 **Sensors.** Any number of sensors on a board, filtered and published once per minute:
 BME280, BME680, DHT, DS18B20, HIH61xx, SCD4x (CO2) and an analog methane sensor with a
-local buzzer.
+local buzzer. Some of them are there for safety: CO2 near the stove and methane in the kitchen.
 
 **Thermostat.** Drives the boiler with weekly programs, hysteresis and a minimum temperature.
 It can be forced, started early or stopped from MQTT.
