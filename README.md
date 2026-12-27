@@ -8,7 +8,7 @@ It is made of four parts, which share only the MQTT broker and the structure of 
 
 1. an Arduino library for ESP8266 and ESP32 (`src/`), connected to sensors/relays/optocouplers
    and Sonoff plugs;
-2. Shelly devices with their own firmware, integrated with a simple script;
+2. Shelly devices with their own firmware, integrated with a simple script (`shelly/`);
 3. Ruby daemons (`watchers/`), which supervise the system and send the notifications;
 4. a Telegraf configuration (`influxdb/`), which stores all the measurements in InfluxDB.
 
@@ -48,7 +48,8 @@ runs on the device and publishes its measurements with the same syntax used by d
 shelly/<unit>/sensor/plug/W
 ```
 
-Commands use the native Shelly topics (`shelly/<unit>/command/switch:0`).
+Commands use the native Shelly topics (`shelly/<unit>/command/switch:0`). The scripts and the setup
+are in [`shelly/`](shelly/README.md).
 
 The programs of thermostat, valves and plugs run on the device, with the time from NTP: they
 do not depend on the MQTT broker.
