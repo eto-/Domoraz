@@ -6,6 +6,7 @@ on `shelly/<unit>/sensor/<sensor>/<quantity>`, with the same quantities used by 
 | Script | Devices | Publishes |
 |---|---|---|
 | `relay.js` | with a relay (tested on Shelly 1 Mini Gen3) | `On` and `T` (temperature of the device), every 10 minutes and when the relay switches |
+| `meter.js` | with a power meter (tested on Shelly PM Mini Gen3) | `V`, `I` (A) and `W`, every minute |
 
 The messages are retained, so that the last state is available as soon as a client connects.
 
