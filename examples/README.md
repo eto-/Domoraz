@@ -16,6 +16,10 @@ and programs have to be adapted.
 | `plug` | Sonoff S60 (S60TPF) | metering plug with timer and overload protection |
 | `ot_test` | D1 mini with OpenTherm master shield | reads the boiler data and prints them on a TCP socket (port 23) |
 
+The CO2 near the stove is used to check that the flame stays confined in the stove and that no
+fire is starting: normal values are below 2000 ppm. Carbon monoxide is not measured yet. These
+sensors do not replace certified smoke, CO and gas detectors.
+
 ## Commands
 
 They are sent to `<base>/<unit>/cmd/<command>`. All the nodes except `ot_test` have:
