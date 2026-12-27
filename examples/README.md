@@ -66,6 +66,13 @@ All the sketches include `keys.h`, to be written once in `src/`. It is ignored b
 
 ## Build
 
-The board options are in `../fqbn/`: `huzzah` (ESP8266), `huzzah32` (ESP32) and `s60` (ESP32-C3 of
-the Sonoff plug, with Flash Mode DIO). After the first upload the firmware can be updated over
-WiFi, with ArduinoOTA or with the `update` command.
+The board of each node is in its `sketch.yaml` (D1 mini, Huzzah or the ESP32-C3 of the Sonoff plug),
+which `arduino-cli` reads by itself. From the root of the repository, one node or all of them:
+
+```
+arduino-cli compile --library . examples/thermostat
+for d in examples/*/; do arduino-cli compile --library . "$d"; done
+```
+
+After the first upload the firmware can be updated over WiFi, with ArduinoOTA or with the
+`update` command.
