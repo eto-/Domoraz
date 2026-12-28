@@ -101,7 +101,7 @@ void update(const std::string& server) {
 
 void threshold(const std::string& p) {
   int v = std::stoi(p);
-  if (v < 0 || v > 0xFFFFF) m.publish("threshold", "outside range");
+  if (v < 0 || v > 0x7FFF) m.publish("threshold", "outside range");
   else {
     e.set(0, v);
     e.sync();
