@@ -73,7 +73,7 @@ which `arduino-cli` reads by itself. From the root of the repository:
 make -k                                         # compiles all the nodes
 make thermo                                     # compiles one
 make s60b                                       # compiles `plug` with the unit name s60b
-make upload-thermo PORT=/dev/ttyUSB0            # compiles and uploads it
+make upload-thermo                              # compiles and uploads it over WiFi
 ```
 
 The same firmware runs on more plugs, so `plug` has no unit name of its own and does not compile without
@@ -81,5 +81,5 @@ one: the list of the plugs is `PLUGS` in the `Makefile`.
 
 The firmware goes in `build/`, which is ignored by git because it contains the credentials.
 
-After the first upload the firmware can be updated over WiFi, with ArduinoOTA or with the
-`update` command.
+The upload uses ArduinoOTA, with the password in `keys.h`: the first one on a new board has to be done
+with the serial port. A node can also update itself with the `update` command.
