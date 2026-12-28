@@ -7,6 +7,6 @@ Description=mqtt watcher %i
 [Service]
 Type=simple
 Restart=always
-WorkingDirectory=%h/domoraz/watchers
-ExecStart=%h/domoraz/watchers/%i.rb config-domoraz.json
+WorkingDirectory=%h/Domoraz/watchers
+ExecStart=%h/Domoraz/watchers/%i.rb config-domoraz.json
 RestartSec=60

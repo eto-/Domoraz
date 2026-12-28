@@ -82,7 +82,7 @@ It needs Ruby with the `mqtt` gem. Clone the repository in the home of the user 
 
 ```
 gem install mqtt
-systemctl --user link ~/domoraz/watchers/watcher@.service
+systemctl --user link ~/Domoraz/watchers/watcher@.service
 systemctl --user enable --now watcher@watchdog watcher@camera
 sudo loginctl enable-linger $USER
 ```
