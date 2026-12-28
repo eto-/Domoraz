@@ -2,7 +2,8 @@
 
 A shield for the Wemos D1 mini, used by the `kitchen` node (see [`examples/`](../../examples/README.md)):
 it measures methane, sounds a local buzzer in case of a gas leak, and has a connector for a DHT22.
-The alarm runs on the board and does not depend on WiFi or MQTT.
+The alarm runs on the board and keeps working if WiFi or the MQTT broker are lost. At power on, however,
+the node waits for the WiFi connection before starting: until then there is no alarm.
 
 **It does not replace a certified gas detector.**
 
