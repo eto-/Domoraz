@@ -18,9 +18,13 @@
 #error "build with Flash Mode DIO (ESPHome bootloader)"
 #endif
 
+#ifndef UNIT_NAME
+#error "the unit name is missing: build with make <unit>, see PLUGS in the Makefile"
+#endif
+
 // Sonoff iPlug S60 (S60TPF), ESP32-C3
 // build with Flash Mode DIO: the ESPHome bootloader runs the flash in DIO, with QIO flash reads fail (no eeprom, no OTA)
-const char* name = "s60";
+const char* name = UNIT_NAME;
 const char* router = ROUTER;
 
 localnet n(WIFI_NAME, WIFI_PWD, name, 5, false);

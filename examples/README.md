@@ -72,8 +72,12 @@ which `arduino-cli` reads by itself. From the root of the repository:
 ```
 make -k                                         # compiles all the nodes
 make thermostat                                 # compiles one
+make s60b                                       # compiles `plug` with the unit name s60b
 make upload-thermostat PORT=/dev/ttyUSB0        # compiles and uploads it
 ```
+
+The same firmware runs on more plugs, so `plug` has no unit name of its own and does not compile without
+one: the list of the plugs is `PLUGS` in the `Makefile`.
 
 The firmware goes in `build/`, which is ignored by git because it contains the credentials.
 
