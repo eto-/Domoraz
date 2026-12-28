@@ -123,7 +123,7 @@ void loop() {
 
 
 void status(const std::string& what) {
-  if (what == "rev") m.publish("status", "Domoraz v0.3p");
+  if (what == "rev") m.publish("status", "Domoraz v1.0");
   else if (what == "net") m.publish("status", n.status());
   else if (what == "ota") m.publish("status", "not implemented");
   else if (what == "time") m.publish("status", l.status());
