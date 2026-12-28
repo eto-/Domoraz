@@ -11,7 +11,7 @@ and programs have to be adapted.
 | `lounge` | BME680 | temperature, humidity, pressure and gas resistance |
 | `stove` | SCD4x | safety for the stove: CO2 in the room, with temperature and humidity |
 | `kitchen` | DHT22, analog methane sensor, buzzer | safety for gas leaks: methane with a local alarm, with temperature and humidity |
-| `thermostat` | relay, DS18B20 bus | heating, with the temperatures of boiler pipes and tank |
+| `thermo` | relay, DS18B20 bus | heating, with the temperatures of boiler pipes and tank |
 | `garden` | four valves, DS18B20 | irrigation |
 | `plug` | Sonoff S60 (S60TPF) | metering plug with timer and overload protection |
 
@@ -35,7 +35,7 @@ They are sent to `<base>/<unit>/cmd/<command>`. All the nodes have:
 | Sketch | Command | Payload |
 |---|---|---|
 | `kitchen` | `threshold` | sensor resistance below which the buzzer sounds (Ohm) |
-| `thermostat` | `force`, `disable` | `1` or `0`: always on, always off |
+| `thermo` | `force`, `disable` | `1` or `0`: always on, always off |
 | | `start`, `stop` | `1`: starts the next program early, stops the current one |
 | | `group` | number of the program group |
 | | `hysteresys` | 0.5 to 5 (°C) |
@@ -71,9 +71,9 @@ which `arduino-cli` reads by itself. From the root of the repository:
 
 ```
 make -k                                         # compiles all the nodes
-make thermostat                                 # compiles one
+make thermo                                     # compiles one
 make s60b                                       # compiles `plug` with the unit name s60b
-make upload-thermostat PORT=/dev/ttyUSB0        # compiles and uploads it
+make upload-thermo PORT=/dev/ttyUSB0            # compiles and uploads it
 ```
 
 The same firmware runs on more plugs, so `plug` has no unit name of its own and does not compile without
