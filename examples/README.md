@@ -37,8 +37,9 @@ They are sent to `<base>/<unit>/cmd/<command>`. All the nodes have:
 | `kitchen` | `threshold` | sensor resistance below which the buzzer sounds (Ohm) |
 | `thermo` | `force`, `disable` | `1` or `0`: always on, always off |
 | | `start`, `stop` | `1`: starts the next program early, stops the current one |
-| | `group` | number of the program group |
+| | `group` | number of the program group, 0 to 8; 0 has no programs and keeps only the minimum temperature |
 | | `hysteresys` | 0.5 to 5 (°C) |
+| | `program` | `<id> <groups> <days> <hh:mm> <hh:mm> <t>`: defines a weekly program (id 0 to 15, groups as digits from 1 to 8, days as digits with 0 for Sunday, 5 to 30 °C), e.g. `1 1 12345 16:00 20:30 19.5`; `<id> 0` clears it |
 | `garden` | `force` | `<valve> <0\|1>`: opens the valve, for 15 minutes at most |
 | | `valve` | `<valve> <0\|1>`: enables the valve in the programs |
 | | `disable` | `1` or `0`: keeps all the valves closed |

@@ -1,8 +1,8 @@
 #include "thermostat.h"
 #include "fixes.h"
 
-thermostat::thermostat (uint8_t pin_on, uint8_t pin_off, uint8_t pin_led): _pin_on(pin_on), _pin_off(pin_off), _pin_led(pin_led), _n_programs(0) {
-  for (uint16_t i = 0; i < MAX_PROGRAMS; i++) _programs[i].enabled = 0;
+thermostat::thermostat (uint8_t pin_on, uint8_t pin_off, uint8_t pin_led): _pin_on(pin_on), _pin_off(pin_off), _pin_led(pin_led) {
+  for (uint16_t i = 0; i < MAX_PROGRAMS; i++) _programs[i].wdays = 0;
   _hysteresis = 0.5;
   _min = 6;
   _program_id = _next_id = -1;
@@ -11,13 +11,11 @@ thermostat::thermostat (uint8_t pin_on, uint8_t pin_off, uint8_t pin_led): _pin_
   _set_on(false);
 }
 
-void thermostat::program_week (float t, int8_t program_group, uint8_t start_hm[2], uint8_t stop_hm[2], bool weekend) {
-  static const bool weekend_days[7] = { true, false, false, false, false, false, true };
-  for (uint8_t i = 0; i < 7; i++) {
-    if (weekend ^ weekend_days[i]) continue;
-    entry e{t, true, program_group, i, start_hm[0], start_hm[1], stop_hm[0], stop_hm[1]};
-    program(e);
-  }
+bool thermostat::program (uint8_t id, const entry& e) {
+  if (id >= MAX_PROGRAMS) return false;
+  if (e.wdays && e.start_h * 60 + e.start_m >= e.stop_h * 60 + e.stop_m) return false;
+  _programs[id] = e;
+  return true;
 }
 
 void thermostat::begin() {
@@ -36,24 +34,22 @@ void thermostat::set_t (float t, localtime::tm* tm) {
   uint16_t mow_now = (uint16_t(tm->Wday) * 24 + tm->Hour) * 60 + tm->Minute;
   uint16_t dt_next = -1;
 
-  for (int8_t i = 0; i < _n_programs; ++i) {
-    if (_programs[i].enabled == 0) continue;
-    if (_program_group >= 0 && _programs[i].program_group != _program_group) continue;
+  for (int8_t i = 0; i < MAX_PROGRAMS; ++i) {
+    if (_program_group >= 0 && !(((_programs[i].program_groups << 1) >> _program_group) & 1)) continue;
 
-    uint16_t mow_start = (uint16_t(_programs[i].wday) * 24 + _programs[i].start_h) * 60 + _programs[i].start_m;
-    uint16_t mow_stop = (uint16_t(_programs[i].wday) * 24 + _programs[i].stop_h) * 60 + _programs[i].stop_m;
+    for (uint8_t d = 0; d < 7; ++d) {
+      if (!((_programs[i].wdays >> d) & 1)) continue;
 
-    if (mow_start < mow_stop) {
+      uint16_t mow_start = (uint16_t(d) * 24 + _programs[i].start_h) * 60 + _programs[i].start_m;
+      uint16_t mow_stop = (uint16_t(d) * 24 + _programs[i].stop_h) * 60 + _programs[i].stop_m;
+
       if (mow_now >= mow_start && mow_now < mow_stop) _program_id = i;
-    } else {
-      if (mow_now >= mow_start || mow_now < mow_stop) _program_id = i;
-    }
 
-
-    uint16_t dt = (10080 + mow_start - mow_now) % 10080;
-    if (dt < dt_next) { 
-      _next_id = i;
-      dt_next = dt;
+      uint16_t dt = (10080 + mow_start - mow_now) % 10080;
+      if (dt < dt_next) {
+        _next_id = i;
+        dt_next = dt;
+      }
     }
   }
 
@@ -132,11 +128,14 @@ void thermostat::loop() {
 }
 
 std::string thermostat::_program_dsc(int8_t id) const {
-  if (id < 0 || id >= _n_programs) return "-";
+  if (id < 0 || id >= MAX_PROGRAMS || !_programs[id].wdays) return "-";
 
   const entry &e = _programs[id];
-  std::string m = "ID=" + std::to_string(int(id)) + " T=" + std::to_string(e.t) + "C En=" + std::to_string(e.enabled);
-  m += " Gr=" + std::to_string(int(e.program_group)) +  " Day=" + std::to_string(e.wday);
+  std::string m = "ID=" + std::to_string(int(id)) + " T=" + std::to_string(e.t) + "C";
+  m += " Gr=";
+  for (uint8_t g = 0; g < 8; g++) if ((e.program_groups >> g) & 1) m += std::to_string(int(g + 1));
+  m += " Day=";
+  for (uint8_t d = 0; d < 7; d++) if ((e.wdays >> d) & 1) m += std::to_string(int(d));
   m += " Start=" + std::to_string(e.start_h) + ":" + to_string_padded(e.start_m);
   m += " End=" + std::to_string(e.stop_h) + ":" + to_string_padded(e.stop_m);
   
@@ -149,7 +148,7 @@ std::string thermostat::status() {
   m += "Start: " + std::to_string(_started) + "\nHysteresys: " + std::to_string(_hysteresis) + "\n";
   m += "Program Group: " + std::to_string(int(_program_group)) + "\n";
   m += "Min: " + std::to_string(_min) + "C\n";
-  m += "Program ID: " + std::to_string(_program_id) + "\nPrograms: " + std::to_string(_n_programs) + " of " + std::to_string(MAX_PROGRAMS) + "\n";
-  for (int i = 0; i < _n_programs; i++) m += _program_dsc(i) + "\n";
+  m += "Program ID: " + std::to_string(_program_id) + "\nPrograms: up to " + std::to_string(MAX_PROGRAMS) + "\n";
+  for (int i = 0; i < MAX_PROGRAMS; i++) if (_programs[i].wdays) m += _program_dsc(i) + "\n";
   return m + "\n\n";
 }

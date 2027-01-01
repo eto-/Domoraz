@@ -1,4 +1,6 @@
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
 #include "sensor_ds1w.h"
 #include "localtime.h"
 #include "localnet.h"
@@ -36,7 +38,9 @@ DS1W_sensor up("up", 1000, DS1W_PIN, {0x28, 0xcf, 0xac, 0x23, 0x09, 0, 0, 0xc1})
 DS1W_sensor ret("return", 1000, DS1W_PIN, {0x28, 0xaf, 0xe6, 0x22, 0x09, 0, 0, 0xd9});
 
 
-eeprom e;
+// group, disable, hysteresys (in mK), then 3 words for each program
+#define E_BASE 3
+eeprom e(E_BASE + 3 * MAX_PROGRAMS);
 
 void setup() {
 #ifdef DEBUG
@@ -61,6 +65,7 @@ void setup() {
   m.subscribe("cmd/disable", t_disable);
   m.subscribe("cmd/group", t_group);
   m.subscribe("cmd/hysteresys", t_hysteresys);
+  m.subscribe("cmd/program", t_program);
   m.subscribe("cmd/update", update);
   m.subscribe("cmd/reset", [](const std::string&) { o.reset (); });
 
@@ -70,21 +75,7 @@ void setup() {
   t.set_min(8);
   t.hysteresis(e.get(2) / 1000.F);
 
-  unsigned char w1[] = { 6, 0, 7, 30 };
-  t.program_week(19, 1, w1, w1 + 2, false);
-  t.program_week(19, 1, w1, w1 + 2, true);
-
-  unsigned char w2[] = { 16, 0, 20, 30 };
-  t.program_week(19.5, 1, w2, w2 + 2, false);
-
-  unsigned char w3[] = { 9, 0, 20, 30 };
-  t.program_week(19.5, 1, w3, w3 + 2, true);
-
-  unsigned char w4[] = { 7, 0, 20, 30 };
-  t.program_week(19, 2, w4, w4 + 2, false);
-  t.program_week(19, 2, w4, w4 + 2, true);
-  t.program_week(14.5, 3, w4, w4 + 2, false);
-  t.program_week(14.5, 3, w4, w4 + 2, true);
+  for (uint8_t i = 0; i < MAX_PROGRAMS; i++) t.program(i, load_program(i));
 
   t.program_group(e.get(0));
   t.disable(e.get(1));
@@ -180,7 +171,7 @@ void t_group(const std::string& p) {
   if (p.size() != 1) m.publish("group", "malformed"); 
   else {
     int g = p[0] - 0x30;
-    if (g < 0 || g > 3) m.publish("group", "unknown");
+    if (g < 0 || g > 8) return m.publish("group", "unknown");
     e.set(0, g);
     e.sync();
     t.program_group(e.get(0));
@@ -197,6 +188,65 @@ void t_hysteresys(const std::string& p) {
     t.hysteresis(e.get(2) / 1000.F);
   }
 }
+
+// a program in 3 words: bits 0-10 start and stop (minute of the day), 11-14 groups 1-4 and 5-8; then 0-6 days, 7-15 temperature (in 0.1 C)
+thermostat::entry load_program(uint8_t id) {
+  uint16_t w[3];
+  for (uint8_t i = 0; i < 3; i++) w[i] = e.get(E_BASE + 3 * id + i);
+  uint16_t start = w[0] & 0x7FF, stop = w[1] & 0x7FF;
+  thermostat::entry r;
+  r.t = (w[2] >> 7) / 10.F;
+  r.program_groups = ((w[0] >> 11) & 0x0F) | ((w[1] >> 7) & 0xF0);
+  r.wdays = w[2] & 0x7F;
+  r.start_h = start / 60;
+  r.start_m = start % 60;
+  r.stop_h = stop / 60;
+  r.stop_m = stop % 60;
+  return r;
+}
+
+void save_program(uint8_t id) {
+  const thermostat::entry& r = t.program(id);
+  e.set(E_BASE + 3 * id, (r.start_h * 60 + r.start_m) | ((r.program_groups & 0x0F) << 11));
+  e.set(E_BASE + 3 * id + 1, (r.stop_h * 60 + r.stop_m) | ((r.program_groups & 0xF0) << 7));
+  e.set(E_BASE + 3 * id + 2, r.wdays | (std::lround(r.t * 10) << 7));
+  e.sync();
+}
+
+// digits from first to last as a mask, 0 if there is anything else
+uint8_t parse_mask(const char* s, char first, char last) {
+  uint8_t mask = 0;
+  for (; *s; s++) {
+    if (*s < first || *s > last) return 0;
+    mask |= 1 << (*s - first);
+  }
+  return mask;
+}
+
+// "<id> <groups> <days> <hh:mm> <hh:mm> <t>", groups (1-8) and days (0-6, 0 = sunday) as digits; "<id> 0" clears the program
+void t_program(const std::string& p) {
+  int id, h0, m0, h1, m1;
+  char groups[9], days[8], temp[8];
+  int n = sscanf(p.c_str(), "%d %8s %7s %d:%d %d:%d %7s", &id, groups, days, &h0, &m0, &h1, &m1, temp);
+  thermostat::entry r{};
+
+  if (n == 8) {
+    r.t = std::lround(std::atof(temp) * 10) / 10.F;
+    r.program_groups = parse_mask(groups, '1', '8');
+    r.wdays = parse_mask(days, '0', '6');
+    if (r.t < 5 || r.t > 30 || !r.program_groups || !r.wdays || h0 < 0 || h0 > 23 || m0 < 0 || m0 > 59 ||
+        h1 < 0 || h1 > 24 || m1 < 0 || m1 > 59 || h1 * 60 + m1 > 1440) return m.publish("program", "out of range");
+    r.start_h = h0;
+    r.start_m = m0;
+    r.stop_h = h1;
+    r.stop_m = m1;
+  } else if (n != 2 || std::string(groups) != "0") return m.publish("program", "malformed");
+
+  if (id < 0 || id >= MAX_PROGRAMS || !t.program(id, r)) return m.publish("program", "out of range");
+  save_program(id);
+  m.publish("program", "ok");
+}
+
 void update(const std::string& server) {
   if (n.update(server)) m.publish("update", "success");
   else m.publish("update", "failed");

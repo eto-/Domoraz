@@ -6,7 +6,7 @@
 #include "localtime.h"
 
 #ifndef MAX_PROGRAMS
-#define MAX_PROGRAMS 200
+#define MAX_PROGRAMS 16
 #endif
 
 class thermostat {
@@ -40,14 +40,13 @@ class thermostat {
 
     struct entry {
       float t;
-      bool enabled;
-      int8_t program_group;
-      uint8_t wday;
+      uint8_t program_groups;     // mask of groups, bit 0 = group 1; group 0 has no programs
+      uint8_t wdays;              // mask of days, bit 0 = sunday; 0: empty program
       uint8_t start_h, start_m;
       uint8_t stop_h, stop_m;
     };
-    void program(entry& e) { _programs[_n_programs++] = e; }
-    void program_week(float t, int8_t group, uint8_t start_hm[2], uint8_t stop_hm[2], bool weekend);
+    bool program(uint8_t id, const entry& e);   // start and stop in the same day, stop up to 24:00
+    const entry& program(uint8_t id) const { return _programs[id]; }
     void set_min(float m) { _min = m; }
 
   private:
@@ -62,7 +61,6 @@ class thermostat {
     std::string _program_dsc(int8_t id) const;
 
     std::array<entry, MAX_PROGRAMS> _programs;
-    int16_t _n_programs;
 };
 
 #endif

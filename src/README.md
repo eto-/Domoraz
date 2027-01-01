@@ -32,7 +32,7 @@ the publication on `sensor/<sensor>/<property>` are in the base class.
 
 | File | Class | Function |
 |---|---|---|
-| `thermostat` | `thermostat` | weekly programs in groups, hysteresis, minimum temperature; one output, or two for a latching relay |
+| `thermostat` | `thermostat` | up to 16 weekly programs, each in one or more groups, hysteresis, minimum temperature; one output, or two for a latching relay |
 | `valves` | `valves` | weekly programs in groups for up to 4 valves, manual opening limited to 15 minutes |
 | `timer` | `timer` | up to 15 weekly on/off events, saved in the eeprom and programmed from MQTT |
 | `s60` | `S60_plug` | Sonoff S60 plug: `CSE7766_sensor`, `relay`, button and overload alarm (ESP32 only) |
