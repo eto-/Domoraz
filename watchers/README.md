@@ -33,9 +33,10 @@ Both daemons read the same JSON file (`config*.json` is ignored by git):
   },
 
   "dnsmasq_leases": "/var/lib/misc/dnsmasq.leases",
-  "arm": { "enabled": true, "phones": { "aa:bb:cc:dd:ee:ff": "alice" } },
+  "arm": { "enabled": true, "away_after": "SECONDS", "phones": { "aa:bb:cc:dd:ee:ff": "alice" } },
   "camera": {
     "snapshots": "snapshots",
+    "camera_timeout": "SECONDS", "email_timeout": "SECONDS", "email_emergency": "SECONDS", "alarm_delay": "SECONDS",
     "cameras": { "door": { "enabled": true, "alarm": true } }
   }
 }
